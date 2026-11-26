@@ -10,6 +10,12 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181d;--panel:#1d2128;--line:#2e343e;--text:#e6e9ee;--muted:#98a1ae;--accent:#5b8def;--accent-t:#0e1116;--warn:#e0924a;--key:#7fa8f5;--str:#6fcf97;--field:#171a20}}
 :root[data-theme="dark"]{--bg:#15181d;--panel:#1d2128;--line:#2e343e;--text:#e6e9ee;--muted:#98a1ae;--accent:#5b8def;--accent-t:#0e1116;--warn:#e0924a;--key:#7fa8f5;--str:#6fcf97;--field:#171a20}
 *{box-sizing:border-box}
+::-webkit-scrollbar{width:10px;height:10px;background:transparent}
+::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-thumb{background-color:transparent;border:3px solid transparent;background-clip:padding-box;border-radius:10px;transition:background-color .25s}
+.sc::-webkit-scrollbar-thumb,pre:hover::-webkit-scrollbar-thumb,#tpl:hover::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--text) 24%,transparent)}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:transparent transparent}.sc,pre:hover,#tpl:hover{scrollbar-color:color-mix(in srgb,var(--text) 30%,transparent) transparent}}
 html{height:100%}
 body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{display:flex;align-items:baseline;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
@@ -33,18 +39,48 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--a
 pre{margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--field);border-radius:0 0 8px 8px;min-height:340px;max-height:78vh;overflow:auto}
 .k{color:var(--key)}.s{color:var(--str)}
 button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+#wd{min-height:150px}
+body[data-s="1"] #wd{background:color-mix(in srgb,var(--accent) 11%,var(--field))}
+body[data-s="1"] #wd::placeholder{color:var(--accent);opacity:.9}
 #gwrap{position:relative}
 #gt{max-height:none;min-height:340px;padding-right:52px}
 .ic{position:absolute;top:8px;right:8px;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .ic svg{width:16px;height:16px}
+#steps{max-width:1500px;margin:0 auto;padding:20px 20px 0}
+.stps{display:grid;grid-template-columns:repeat(4,1fr)}
+.stp{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;padding:0 6px;border:0;background:none;border-radius:8px;color:var(--muted);font-size:13px;line-height:1.3;text-align:center}
+.stp:hover{color:var(--text)}
+.stp .n{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:var(--line);color:var(--muted);transition:background .3s,color .3s,box-shadow .3s}
+.stp:not(:first-child)::before,.stp:not(:first-child)::after{content:"";position:absolute;top:11px;left:-50%;width:100%;height:4px;border-radius:2px;background:var(--line)}
+.stp:not(:first-child)::after{background:var(--str);width:0;transition:width .5s ease}
+.stp.done:not(:first-child)::after,.stp.cur:not(:first-child)::after{width:100%}
+.stp.done,.stp.cur{color:var(--text)}
+.stp.cur{font-weight:600}
+.stp.done .n{background:var(--str);color:var(--accent-t)}
+.stp.cur .n{background:var(--accent);color:var(--accent-t);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 25%,transparent)}
+.shrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:9px 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+#sh{margin:0;font-size:14px}
+.shrow[hidden]{display:none}
+@keyframes pop{0%{transform:scale(.55)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes hint{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+.n.bump{animation:pop .4s cubic-bezier(.3,1.5,.5,1) both}
+#sh.bump{animation:hint .35s ease both}
+.ic svg{animation:pop .3s ease}
+@media (prefers-reduced-motion:reduce){.bump,.ic svg{animation:none!important}}
+body[data-s="1"] #wd,body[data-s="3"] #ru{box-shadow:inset 0 0 0 2px var(--accent)}
+body[data-s="2"] #gp,body[data-s="4"] #cj{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
+@media (max-width:860px){#steps{padding:12px 12px 0}}
 #tpl{min-height:340px;max-height:78vh;overflow:auto;resize:vertical;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border-radius:0 0 8px 8px}
 </style>
 </head>
 <body>
-<header><h1>Генератор промпта</h1><span>Вставьте список слева, справа появится готовый JSON</span></header>
+<header><h1>Генератор промпта</h1><span>Слова → промпт → предложения → готовый JSON</span></header>
+<div id="steps"><div class="stps"><button class="stp"><span class="n">1</span>Вставьте слова</button><button class="stp"><span class="n">2</span>Скопируйте промпт</button><button class="stp"><span class="n">3</span>Вставьте предложения</button><button class="stp"><span class="n">4</span>Скопируйте результат</button></div><div class="shrow"><p id="sh"></p><button id="rs">Сначала</button></div></div>
 <main>
   <section class="panel">
-    <div class="bar">Английские предложения для промпта <small id="cnt"></small></div>
+    <div class="bar">Слова для предложений <small id="wc"></small></div>
+    <textarea id="wd" spellcheck="false" placeholder="Вставьте сюда английские слова, по одному на строку&#10;&#10;Например:&#10;get used to&#10;neighbourhood&#10;pick up"></textarea>
+    <div class="bar" style="border-top:1px solid var(--line)">Английские предложения для промпта <small id="cnt"></small></div>
     <textarea id="ru" spellcheck="false" placeholder="1. I usually don't feel like doing anything on weekends.&#10;2. People don't really say that around here.&#10;..."></textarea>
     <div class="status" id="st"></div>
   </section>
@@ -106,12 +142,13 @@ function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g
 function hl(j){return esc(j).replace(/("(?:\\.|[^\\"])*")(\s*:)?/g,function(m,s,c){return c?'<span class="k">'+s+'</span>'+c:'<span class="s">'+s+'</span>'})}
 
 var cur=null;
-function fit(){var t=$('ru');t.style.height='auto';t.style.height=t.scrollHeight+'px'}
+function fit(){['ru','wd'].forEach(function(id){var t=$(id);t.style.height='auto';t.style.height=t.scrollHeight+'px'})}
 window.addEventListener('resize',fit);
 function render(){
   cur=build();fit();
   $('out').innerHTML=cur.obj?hl(JSON.stringify(cur.obj,null,2)):esc(cur.txt);
-  try{localStorage.setItem('pg_en2',$('ru').value);localStorage.setItem('pg_tpl',$('tpl').value)}catch(e){}
+  try{localStorage.setItem('pg_tpl',$('tpl').value)}catch(e){}
+  steps();
 }
 function $(id){return document.getElementById(id)}
 function copy(text,btn){
@@ -119,17 +156,14 @@ function copy(text,btn){
   var fb=function(){var a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(a)};
   try{navigator.clipboard.writeText(text).then(done,fb)}catch(e){fb()}
 }
-$('cj').onclick=function(){if(cur)copy(cur.obj?JSON.stringify(cur.obj,null,2):cur.txt,this)};
-$('cp').onclick=function(){if(cur)copy(cur.obj&&typeof cur.obj.prompt==='string'?cur.obj.prompt:cur.txt,this)};
-$('ru').oninput=$('tpl').oninput=render;
+$('cj').onclick=function(){if(cur)copy(cur.obj?JSON.stringify(cur.obj,null,2):cur.txt,this);S.jc=true;steps()};
+$('cp').onclick=function(){if(cur)copy(cur.obj&&typeof cur.obj.prompt==='string'?cur.obj.prompt:cur.txt,this);S.jc=true;steps()};
+$('ru').oninput=function(){S.jc=false;render();setMode('r')};$('tpl').oninput=render;
 function setMode(m){$('out').hidden=m!=='r';$('tpl').hidden=m!=='t';$('gwrap').hidden=m!=='g';$('tz').hidden=m!=='t';$('hint').hidden=m!=='t';$('cbtn').hidden=m==='g';['r','t','g'].forEach(function(k){$('t'+k).className=k===m?'on':''})}
 $('tr').onclick=function(){setMode('r')};
 $('tt').onclick=function(){setMode('t')};
 $('tg').onclick=function(){setMode('g')};
 
-var EN=['I usually don\'t feel like doing anything on weekends.','People don\'t really say that around here.','How do you spell that properly?','This book is easy to read before bed.','You can get a tasty and cheap meal at this café.','I\'m used to drinking strong coffee in the morning.','How are you finding life in the new neighbourhood?','I\'ve been living here comfortably for two years now.','It\'s hard to get much work done on Friday afternoons.','This app makes it easy to pick up new words.','When people speak slowly, everything is easy to follow.','It\'s hard to hear what they\'re saying in here.','You can\'t see very far in this kind of weather.','You never know in advance how things will turn out.','It\'s easier to think clearly in the fresh air.','I can\'t sleep well in this heat.','It\'s convenient to walk here every day.','Getting around the city by bike is really fast.','A lot of things are easier to buy online.','You can pay by card pretty much everywhere now.'];
-var sr='';try{sr=localStorage.getItem('pg_en2')||''}catch(e){}
-$('ru').value=sr||num(EN);
 var o0={};Object.keys(BASE).forEach(function(k){o0[k]=k==='prompt'?buildPrompt('{N}',[],['x']):BASE[k]});
 var DEFAULT_TPL=JSON.stringify(o0,null,2),st0='';try{st0=localStorage.getItem('pg_tpl')||''}catch(e){}
 $('tpl').value=st0||DEFAULT_TPL;
@@ -150,12 +184,29 @@ var GEN=`Я изучаю английский язык (уровень A2–B1).
 Формат ответа (строго):
 Выдай ровно два отдельных блока кода и больше ничего: без приветствий, без пояснений, без заголовков.
 Блок 1: английские предложения, нумерованный список в формате "1. ...".
-Блок 2: те же предложения по-русски, нумерация и порядок точно такие же, как в блоке 1.
-
-Если всё понятно, подтверди готовность одним предложением, и я пришлю слова.`;
+Блок 2: те же предложения по-русски, нумерация и порядок точно такие же, как в блоке 1.`;
+var GEN_TAIL='\n\nЕсли всё понятно, подтверди готовность одним предложением, и я пришлю слова.';
 var ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg>';
-$('gt').textContent=GEN;$('gp').innerHTML=ICON;
-$('gp').onclick=function(){var b=this;copy(GEN,{textContent:''});b.innerHTML=CHECK;setTimeout(function(){b.innerHTML=ICON},1400)};
+function genText(){var w=parse($('wd').value);return w.length?GEN+'\n\nМои слова:\n'+num(w):GEN+GEN_TAIL}
+function showGen(){var w=parse($('wd').value);$('wc').textContent=w.length?('— '+w.length):'';$('gt').textContent=genText()}
+$('gp').innerHTML=ICON;showGen();
+$('gp').onclick=function(){var b=this;copy(genText(),{textContent:''});S.pc=true;steps();b.innerHTML=CHECK;setTimeout(function(){b.innerHTML=ICON},1400)};
+$('wd').oninput=function(){S.pc=false;S.jc=false;fit();showGen();setMode('g');steps()};
+var S={pc:false,jc:false,last:0};
+function bump(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
+var HINTS={1:'Вставьте свои английские слова в поле «Слова» слева, по одному на строку.',2:'Нажмите значок копирования справа (в правом верхнем углу текста промпта) и отправьте скопированное нейросети.',3:'Из ответа нейросети скопируйте английский блок и вставьте в поле «Английские предложения» слева.',4:'Всё готово: нажмите «Копировать JSON» справа и вставьте в свою программу.'};
+function steps(){
+  var w=parse($('wd').value).length,e=parse($('ru').value).length,s=e?4:S.pc?3:w?2:1,all=S.jc&&e>0;
+  document.body.setAttribute('data-s',all?'0':s);
+  [].forEach.call(document.querySelectorAll('.stp'),function(b,i){var k=i+1,d=all||k<s,c='stp'+(d?' done':(k===s?' cur':'')),n=b.firstChild;b.className=c;n.textContent=d?'✓':k;if(b._c!==undefined&&b._c!==c){n.style.animationDelay=all?i*70+'ms':'0ms';bump(n)}b._c=c});
+  var tx=all?'Готово: JSON скопирован. Для нового списка нажмите «Сначала».':HINTS[s];
+  if($('sh').textContent!==tx){$('sh').textContent=tx;if(S.last)bump($('sh'))}
+  document.querySelector('.shrow').hidden=!all&&s===1;
+  if(s!==S.last){if(s===2)setMode('g');if(s===4)setMode('r');S.last=s}
+}
+[].forEach.call(document.querySelectorAll('.stp'),function(b,i){b.onclick=function(){var k=i+1;if(k===1)$('wd').focus();if(k===2)setMode('g');if(k===3)$('ru').focus();if(k===4)setMode('r')}});
+$('rs').onclick=function(){$('wd').value='';$('ru').value='';S.pc=false;S.jc=false;S.last=0;fit();showGen();render();setMode('g');$('wd').focus()};
+document.addEventListener('scroll',function(e){var t=e.target===document?document.documentElement:e.target;if(!t.classList)return;t.classList.add('sc');clearTimeout(t._sc);t._sc=setTimeout(function(){t.classList.remove('sc')},900)},true);
 render();
 </script>
 </body>
