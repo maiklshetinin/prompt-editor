@@ -33,6 +33,10 @@ button.primary{background:var(--accent);border-color:var(--accent);color:var(--a
 pre{margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--field);border-radius:0 0 8px 8px;min-height:340px;max-height:78vh;overflow:auto}
 .k{color:var(--key)}.s{color:var(--str)}
 button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+#gwrap{position:relative}
+#gt{max-height:none;min-height:340px;padding-right:52px}
+.ic{position:absolute;top:8px;right:8px;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.ic svg{width:16px;height:16px}
 #tpl{min-height:340px;max-height:78vh;overflow:auto;resize:vertical;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border-radius:0 0 8px 8px}
 </style>
 </head>
@@ -45,12 +49,13 @@ button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
     <div class="status" id="st"></div>
   </section>
   <section class="panel">
-    <div class="bar"><div class="btns"><button id="tr" class="on">Результат</button><button id="tt">Шаблон</button><button id="tz" hidden>Вернуть исходный</button></div>
+    <div class="bar"><div class="btns"><button id="tr" class="on">Результат</button><button id="tt">Шаблон</button><button id="tg">Промпт</button><button id="tz" hidden>Вернуть исходный</button></div>
       <small id="hint" hidden>{N} — число предложений, {SENTENCES} — список</small>
-      <div class="btns"><button id="cp">Копировать prompt</button><button id="cj" class="primary">Копировать JSON</button></div>
+      <div class="btns" id="cbtn"><button id="cp">Копировать prompt</button><button id="cj" class="primary">Копировать JSON</button></div>
     </div>
     <pre id="out"></pre>
     <textarea id="tpl" spellcheck="false" hidden></textarea>
+    <div id="gwrap" hidden><pre id="gt"></pre><button id="gp" class="ic" title="Копировать" aria-label="Копировать"></button></div>
   </section>
 </main>
 <script>
@@ -117,9 +122,10 @@ function copy(text,btn){
 $('cj').onclick=function(){if(cur)copy(cur.obj?JSON.stringify(cur.obj,null,2):cur.txt,this)};
 $('cp').onclick=function(){if(cur)copy(cur.obj&&typeof cur.obj.prompt==='string'?cur.obj.prompt:cur.txt,this)};
 $('ru').oninput=$('tpl').oninput=render;
-function setMode(t){$('out').hidden=t;$('tpl').hidden=!t;$('tz').hidden=!t;$('hint').hidden=!t;$('tr').className=t?'':'on';$('tt').className=t?'on':''}
-$('tr').onclick=function(){setMode(false)};
-$('tt').onclick=function(){setMode(true)};
+function setMode(m){$('out').hidden=m!=='r';$('tpl').hidden=m!=='t';$('gwrap').hidden=m!=='g';$('tz').hidden=m!=='t';$('hint').hidden=m!=='t';$('cbtn').hidden=m==='g';['r','t','g'].forEach(function(k){$('t'+k).className=k===m?'on':''})}
+$('tr').onclick=function(){setMode('r')};
+$('tt').onclick=function(){setMode('t')};
+$('tg').onclick=function(){setMode('g')};
 
 var EN=['I usually don\'t feel like doing anything on weekends.','People don\'t really say that around here.','How do you spell that properly?','This book is easy to read before bed.','You can get a tasty and cheap meal at this café.','I\'m used to drinking strong coffee in the morning.','How are you finding life in the new neighbourhood?','I\'ve been living here comfortably for two years now.','It\'s hard to get much work done on Friday afternoons.','This app makes it easy to pick up new words.','When people speak slowly, everything is easy to follow.','It\'s hard to hear what they\'re saying in here.','You can\'t see very far in this kind of weather.','You never know in advance how things will turn out.','It\'s easier to think clearly in the fresh air.','I can\'t sleep well in this heat.','It\'s convenient to walk here every day.','Getting around the city by bike is really fast.','A lot of things are easier to buy online.','You can pay by card pretty much everywhere now.'];
 var sr='';try{sr=localStorage.getItem('pg_en2')||''}catch(e){}
@@ -128,6 +134,28 @@ var o0={};Object.keys(BASE).forEach(function(k){o0[k]=k==='prompt'?buildPrompt('
 var DEFAULT_TPL=JSON.stringify(o0,null,2),st0='';try{st0=localStorage.getItem('pg_tpl')||''}catch(e){}
 $('tpl').value=st0||DEFAULT_TPL;
 $('tz').onclick=function(){$('tpl').value=DEFAULT_TPL;render()};
+var GEN=`Я изучаю английский язык (уровень A2–B1). Я буду присылать тебе слова, фразы или конструкции, а ты составишь из них предложения для устной тренировки перевода.
+
+Задача:
+Составь 20 предложений. Если я напишу другое число, делай столько, сколько я попросил.
+
+Требования к предложениям:
+- естественная разговорная речь, как говорят в обычной жизни, без книжных оборотов;
+- короткие, максимум 12–14 слов;
+- обязательно используй присланные мной слова и конструкции, каждое хотя бы по разу;
+- без повторов и похожих по смыслу предложений;
+- русский вариант должен звучать естественно, а не как дословный перевод с английского. Это ориентир для ученика: он должен прочитать его и сам перевести на правильный английский;
+- английский вариант должен быть единственным естественным переводом русского, без двусмысленности.
+
+Формат ответа (строго):
+Выдай ровно два отдельных блока кода и больше ничего: без приветствий, без пояснений, без заголовков.
+Блок 1: английские предложения, нумерованный список в формате "1. ...".
+Блок 2: те же предложения по-русски, нумерация и порядок точно такие же, как в блоке 1.
+
+Если всё понятно, подтверди готовность одним предложением, и я пришлю слова.`;
+var ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg>';
+$('gt').textContent=GEN;$('gp').innerHTML=ICON;
+$('gp').onclick=function(){var b=this;copy(GEN,{textContent:''});b.innerHTML=CHECK;setTimeout(function(){b.innerHTML=ICON},1400)};
 render();
 </script>
 </body>
