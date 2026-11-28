@@ -71,7 +71,7 @@ body.wrap pre,body.wrap #tpl{white-space:pre-wrap;overflow-wrap:anywhere}
 #owrap{position:relative}
 #out{padding-right:90px}
 #oc{right:46px}
-#ee,#wr{height:30px;display:flex;align-items:center;justify-content:center;width:32px;padding:0}
+#ee,#wr,#ge{height:30px;display:flex;align-items:center;justify-content:center;width:32px;padding:0}
 .bar .ic{position:static;height:30px}
 .bar .ic[hidden],#ee[hidden]{display:none}
 #out,#gt{padding-right:12px}
@@ -83,6 +83,9 @@ body.wrap pre,body.wrap #tpl{white-space:pre-wrap;overflow-wrap:anywhere}
 body.wrap #gt{padding-right:92px}
 #tpl{display:block;max-height:none;resize:none}
 #tpl[hidden]{display:none}
+#gtpl{display:block;min-height:340px;overflow:auto;resize:none;white-space:pre;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:12px 84px 12px 12px}
+#gtpl[hidden]{display:none}
+body.wrap #gtpl{white-space:pre-wrap;overflow-wrap:anywhere}
 #rw{position:relative;display:flex}
 #mask{position:absolute;inset:2px;display:none;align-items:center;justify-content:center;padding:16px;text-align:center;pointer-events:none}
 #mask span{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18)}
@@ -117,10 +120,12 @@ body[data-s="2"] #gp:hover,body[data-s="4"] #od:hover{background:var(--green-h)}
     <div class="bar"><div class="btns"><button id="tr" class="on" title="JSON" aria-label="JSON" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700">{ }</button><button id="tg">Промпт</button></div>
       
     </div>
-    <div id="area"><div id="tools"><button id="ee" title="Редактировать" aria-label="Редактировать"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg></button><button id="wr" aria-pressed="false" title="Перенос строк" aria-label="Перенос строк"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h15a3 3 0 010 6h-5M16 15l-3 3 3 3M3 18h6"/></svg></button><button id="oc" class="ic" title="Копировать JSON" aria-label="Копировать JSON"></button><button id="od" class="ic" title="Скачать JSON" aria-label="Скачать JSON"></button><button hidden id="gp" class="ic" title="Копировать" aria-label="Копировать"></button></div>
+    <div id="area"><div id="tools"><button id="ee" title="Редактировать" aria-label="Редактировать"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg></button><button id="ge" hidden title="Редактировать" aria-label="Редактировать"></button><button id="wr" aria-pressed="false" title="Перенос строк" aria-label="Перенос строк"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h15a3 3 0 010 6h-5M16 15l-3 3 3 3M3 18h6"/></svg></button><button id="oc" class="ic" title="Копировать JSON" aria-label="Копировать JSON"></button><button id="od" class="ic" title="Скачать JSON" aria-label="Скачать JSON"></button><button hidden id="gp" class="ic" title="Копировать" aria-label="Копировать"></button></div>
     <div id="owrap"><pre id="out"></pre></div>
     <textarea id="tpl" spellcheck="false" wrap="off" hidden></textarea>
     <div id="gwrap" hidden><pre id="gt"></pre></div>
+    <textarea id="gtpl" spellcheck="false" wrap="off" hidden></textarea>
+    <div class="status" id="gn" hidden>Список слов добавится автоматически после этого текста.</div>
     </div>
   </section>
 </main>
@@ -215,7 +220,8 @@ function saveEdit(){
   closeEdit();render();return true;
 }
 function setMode(m){if(editing&&!saveEdit())closeEdit();
-  $('owrap').hidden=m!=='r';$('gp').hidden=m!=='g';$('ee').hidden=m!=='r';$('oc').hidden=$('od').hidden=m!=='r';$('gwrap').hidden=m!=='g';['r','g'].forEach(function(k){$('t'+k).className=k===m?'on':''})}
+  if(gediting){closeG(true);showGen()}
+  $('ge').hidden=m!=='g';$('owrap').hidden=m!=='r';$('gp').hidden=m!=='g';$('ee').hidden=m!=='r';$('oc').hidden=$('od').hidden=m!=='r';$('gwrap').hidden=m!=='g';['r','g'].forEach(function(k){$('t'+k).className=k===m?'on':''})}
 $('tr').onclick=function(){setMode('r')};
 $('tg').onclick=function(){setMode('g')};
 $('ee').onclick=function(){
@@ -223,7 +229,7 @@ $('ee').onclick=function(){
   setMode('r');before=jsonText();$('tpl').value=before;editing=true;
   $('owrap').hidden=true;$('tpl').hidden=false;editIcon(true);$('oc').hidden=$('od').hidden=true;$('tpl').focus();$('tpl').setSelectionRange(0,0);$('tpl').scrollTop=0;fitEdit();
 };
-$('wr').onclick=function(){var on=document.body.classList.toggle('wrap');this.classList.toggle('on',on);this.setAttribute('aria-pressed',on);$('tpl').wrap=on?'soft':'off';fitEdit()};
+$('wr').onclick=function(){var on=document.body.classList.toggle('wrap');this.classList.toggle('on',on);this.setAttribute('aria-pressed',on);$('tpl').wrap=on?'soft':'off';$('gtpl').wrap=on?'soft':'off';fitEdit();fitG()};
 
 var DEFAULT_TPL=JSON.stringify(BASE,null,2);
 var GEN=`Я изучаю английский язык (уровень A2–B1). Я буду присылать тебе слова, фразы или конструкции, а ты составишь из них предложения для устной тренировки перевода.
@@ -249,6 +255,18 @@ function genText(){var w=words($('wd').value);return w.length?GEN+'\n\nМои с
 function showGen(){var w=words($('wd').value);$('wc').textContent=w.length?('— '+w.length):'';$('gt').innerHTML=w.length?esc(GEN+'\n\nМои слова:\n')+w.map(function(x,i){return (i+1)+'. <mark>'+esc(x)+'</mark>'}).join('\n'):esc(genText());$('wh').hidden=!w.some(function(x){return x.split(/\s+/).length>4})}
 $('gp').innerHTML=ICON;showGen();
 var DICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>';
+var GEN0=GEN,gediting=false;
+$('ge').innerHTML=PEN;
+function gIcon(on){var b=$('ge');b.innerHTML=on?CHECK.replace('<svg ','<svg width="16" height="16" '):PEN;b.title=on?'Готово':'Редактировать';b.setAttribute('aria-label',b.title);b.className=on?'on':''}
+function fitG(){var t=$('gtpl');if(t.hidden)return;var y=window.scrollY;t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight+2)+'px';window.scrollTo(window.scrollX,y)}
+// сохраняет текст промпта (пустой — возвращает исходный) и закрывает редактор
+function closeG(save){if(!gediting)return;if(save)GEN=$('gtpl').value.replace(/\s+$/,'')||GEN0;gediting=false;$('gtpl').hidden=true;$('gn').hidden=true;gIcon(false)}
+$('ge').onclick=function(){
+  if(gediting){closeG(true);$('gwrap').hidden=false;$('gp').hidden=false;showGen();return}
+  gediting=true;$('gtpl').value=GEN;$('gwrap').hidden=true;$('gp').hidden=true;$('gtpl').hidden=false;$('gn').hidden=false;gIcon(true);
+  $('gtpl').focus();$('gtpl').setSelectionRange(0,0);$('gtpl').scrollTop=0;fitG();
+};
+$('gtpl').addEventListener('input',fitG);window.addEventListener('resize',fitG);
 function jsonText(){return cur.obj?JSON.stringify(cur.obj,null,2):cur.txt}
 function copyIcon(id,icon,get){$(id).innerHTML=icon;$(id).onclick=function(){var b=this;if(!cur)return;copy(get(),{textContent:''});S.jc=true;steps();b.innerHTML=CHECK;setTimeout(function(){b.innerHTML=icon},1400)}}
 copyIcon('oc',ICON,jsonText);
