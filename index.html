@@ -5,10 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Генератор промпта для тренировки</title>
 <style>
-:root{--bg:#fff;--panel:#fff;--line:#dfe3e8;--text:#1d2430;--muted:#6b7482;--accent:#2f6fed;--accent-t:#fff;--warn:#b4590a;--key:#1f5fbf;--str:#1a7f4b;--field:#fbfcfd;--hi:#3aa7e6;
+:root{--bg:#fff;--panel:#fff;--subtle:#f6f8fa;--line:#d1d9e0;--text:#1f2328;--muted:#59636e;--accent:#0969da;--accent-t:#fff;--green:#1f883d;--green-h:#1c8139;--warn:#9a6700;--key:#0550ae;--str:#1f883d;--field:#fff;--hi:#54aeff;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181d;--panel:#1d2128;--line:#2e343e;--text:#e6e9ee;--muted:#98a1ae;--accent:#5b8def;--accent-t:#0e1116;--warn:#e0924a;--key:#7fa8f5;--str:#6fcf97;--field:#171a20;--hi:#7fcbff}}
-:root[data-theme="dark"]{--bg:#15181d;--panel:#1d2128;--line:#2e343e;--text:#e6e9ee;--muted:#98a1ae;--accent:#5b8def;--accent-t:#0e1116;--warn:#e0924a;--key:#7fa8f5;--str:#6fcf97;--field:#171a20;--hi:#7fcbff}
 *{box-sizing:border-box}
 ::-webkit-scrollbar{width:10px;height:10px;background:transparent}
 ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
@@ -17,31 +15,33 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 .sc::-webkit-scrollbar-thumb,pre:hover::-webkit-scrollbar-thumb,#tpl:hover::-webkit-scrollbar-thumb{background-color:color-mix(in srgb,var(--text) 24%,transparent)}
 @supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:transparent transparent}.sc,pre:hover,#tpl:hover{scrollbar-color:color-mix(in srgb,var(--text) 30%,transparent) transparent}}
 html{height:100%}
-body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
 header{display:flex;align-items:baseline;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);background:var(--panel)}
 h1{font-size:16px;margin:0;font-weight:600}
 header span{color:var(--muted);font-size:13px}
 main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;padding:16px 20px;max-width:1500px;margin:0 auto}
 @media (max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:12px}}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-width:0}
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px;min-height:44px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;min-width:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);background:var(--subtle);font-weight:600;font-size:14px;min-height:44px}
+.panel>.bar:first-child{border-radius:5px 5px 0 0}
 .bar small{font-weight:400;color:var(--muted)}
 .bar .btns{display:flex;gap:6px;flex-wrap:wrap}
 textarea{width:100%;border:0;background:var(--field);color:var(--text);padding:12px;font:inherit;resize:none;overflow:hidden;outline:none;line-height:1.55}
 #ru{min-height:340px}
-textarea:focus-visible{background:color-mix(in srgb,#8fb4e8 9%,var(--field))}
+textarea:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
 ::selection{background:color-mix(in srgb,var(--accent) 32%,transparent)}
-button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:5px 11px;border-radius:6px;cursor:pointer}
-button:hover{border-color:var(--accent)}
-button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button{font:inherit;font-size:14px;font-weight:500;line-height:20px;border:1px solid var(--line);background:var(--subtle);color:#25292e;padding:5px 16px;border-radius:6px;cursor:pointer;box-shadow:0 1px 0 rgba(31,35,40,.04)}
+button:hover{background:#eff2f5}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:600}
-.status{padding:8px 12px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
+.status{padding:8px 12px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);background:var(--subtle)}
+.status:last-child{border-radius:0 0 5px 5px}
 .status.warn{color:var(--warn)}
-pre{margin:0;padding:12px;white-space:pre;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--field);border-radius:0 0 8px 8px;min-height:340px;max-height:78vh;overflow:auto}
+pre{margin:0;padding:12px;white-space:pre;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--field);border-radius:0 0 5px 5px;min-height:340px;max-height:78vh;overflow:auto}
 mark{background:color-mix(in srgb,var(--accent) 14%,transparent);color:inherit;border-radius:3px;padding:1px 3px}
 mark.o{background:color-mix(in srgb,var(--hi) 12%,transparent);border-radius:4px}
-.k{color:var(--key)}.s{color:var(--str)}
-button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
+.k{color:#0550ae}.s{color:#0a3069}
+button.on{background:#fff;border-color:var(--accent);color:var(--accent);font-weight:600}
 #wd{min-height:76px}
 #gwrap{position:relative}
 #gt{padding-right:52px}
@@ -49,8 +49,8 @@ button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
 .ic svg{width:16px;height:16px}
 #steps{max-width:1500px;margin:0 auto;padding:20px 20px 0}
 .stps{display:grid;grid-template-columns:repeat(4,1fr)}
-.stp{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;padding:0 6px;border:0;background:none;border-radius:8px;color:var(--muted);font-size:13px;line-height:1.3;text-align:center}
-.stp:hover{color:var(--text)}
+.stp{position:relative;display:flex;flex-direction:column;align-items:center;gap:9px;padding:0 6px;border:0;background:none;border-radius:8px;color:var(--muted);font-size:13px;font-weight:400;line-height:1.3;text-align:center;box-shadow:none}
+.stp:hover{color:var(--text);background:none}
 .stp .n{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;background:var(--line);color:var(--muted);transition:background .3s,color .3s,box-shadow .3s}
 .stp:not(:first-child)::before,.stp:not(:first-child)::after{content:"";position:absolute;top:11px;left:-50%;width:100%;height:4px;border-radius:2px;background:var(--line)}
 .stp:not(:first-child)::after{background:var(--str);width:0;transition:width .5s ease}
@@ -58,7 +58,7 @@ button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
 .stp.done,.stp.cur{color:var(--text)}
 .stp.cur{font-weight:600}
 .stp.done .n{background:var(--str);color:var(--accent-t)}
-.stp.cur .n{background:var(--accent);color:var(--accent-t);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 25%,transparent)}
+.stp.cur .n{background:var(--accent);color:var(--accent-t)}
 textarea::placeholder{color:var(--muted)}
 #wh{border:0}
 @keyframes pop{0%{transform:scale(.55)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
@@ -66,7 +66,7 @@ textarea::placeholder{color:var(--muted)}
 .ic svg{animation:pop .3s ease}
 @media (prefers-reduced-motion:reduce){.bump,.ic svg{animation:none!important}}
 @media (max-width:860px){#steps{padding:12px 12px 0}}
-#tpl{min-height:340px;max-height:78vh;overflow:auto;resize:vertical;white-space:pre;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border-radius:0 0 8px 8px}
+#tpl{min-height:340px;max-height:78vh;overflow:auto;resize:vertical;white-space:pre;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border-radius:0 0 5px 5px}
 body.wrap pre,body.wrap #tpl{white-space:pre-wrap;overflow-wrap:anywhere}
 #owrap{position:relative}
 #out{padding-right:90px}
@@ -89,17 +89,15 @@ body.wrap #gt{padding-right:92px}
 /* ===== затемнение: шаги 1–3 ===== */
 /* #spot — прозрачное «окно» вокруг нужного элемента, всё остальное затемняет его тень */
 :root{--veil:rgba(140,149,159,.2)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--veil:rgba(1,4,9,.55)}}
-:root[data-theme="dark"]{--veil:rgba(1,4,9,.55)}
-#spot{position:fixed;left:0;top:0;width:0;height:0;z-index:40;pointer-events:none;opacity:0;visibility:hidden;background:rgba(140,180,235,.07);box-shadow:0 0 0 200vmax var(--veil);transition:opacity .35s,visibility 0s .35s}
+#spot{position:fixed;left:0;top:0;width:0;height:0;z-index:40;pointer-events:none;opacity:0;visibility:hidden;box-shadow:0 0 0 200vmax var(--veil);transition:opacity .35s,visibility 0s .35s}
 
 #spot.on{opacity:1;visibility:visible;transition:opacity .35s}
 #dimhint{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;padding:6px 14px;border-radius:999px;background:var(--panel);color:var(--muted);border:1px solid var(--line);font-size:12px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .35s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 body[data-d]:not(.nodim) #dimhint{opacity:1}
-body[data-d]:not(.nodim) #wd:focus-visible,body[data-d]:not(.nodim) #ru:focus-visible{background:var(--field)}
-body[data-s="2"] #gp{background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
-/* шаг 4: мягко пульсирует кнопка «Скачать» */
-body[data-s="2"] #gp,body[data-s="4"] #od{border-color:color-mix(in srgb,var(--accent) 50%,transparent);color:var(--accent)}
+body[data-d="1"]:not(.nodim) #wd,body[data-d="3"]:not(.nodim) #ru{background:var(--panel);box-shadow:none}
+/* кнопки, на которые нужно нажать сейчас, — зелёные, как в GitHub */
+body[data-s="2"] #gp,body[data-s="4"] #od{background:var(--green);border-color:rgba(31,35,40,.15);color:#fff;box-shadow:0 1px 0 rgba(31,35,40,.1)}
+body[data-s="2"] #gp:hover,body[data-s="4"] #od:hover{background:var(--green-h)}
 @media (prefers-reduced-motion:reduce){body #od,body #gp,#spot{animation:none!important}}
 </style>
 </head>
