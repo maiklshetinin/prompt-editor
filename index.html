@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Генератор промпта для тренировки</title>
 <style>
-:root{--bg:#f5f6f8;--panel:#fff;--line:#dfe3e8;--text:#1d2430;--muted:#6b7482;--accent:#2f6fed;--accent-t:#fff;--warn:#b4590a;--key:#1f5fbf;--str:#1a7f4b;--field:#fbfcfd;
+:root{--bg:#f5f6f8;--panel:#fff;--line:#dfe3e8;--text:#1d2430;--muted:#6b7482;--accent:#2f6fed;--accent-t:#fff;--warn:#b4590a;--key:#1f5fbf;--str:#1a7f4b;--field:#fbfcfd;--hi:#3aa7e6;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181d;--panel:#1d2128;--line:#2e343e;--text:#e6e9ee;--muted:#98a1ae;--accent:#5b8def;--accent-t:#0e1116;--warn:#e0924a;--key:#7fa8f5;--str:#6fcf97;--field:#171a20}}
-:root[data-theme="dark"]{--bg:#15181d;--panel:#1d2128;--line:#2e343e;--text:#e6e9ee;--muted:#98a1ae;--accent:#5b8def;--accent-t:#0e1116;--warn:#e0924a;--key:#7fa8f5;--str:#6fcf97;--field:#171a20}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181d;--panel:#1d2128;--line:#2e343e;--text:#e6e9ee;--muted:#98a1ae;--accent:#5b8def;--accent-t:#0e1116;--warn:#e0924a;--key:#7fa8f5;--str:#6fcf97;--field:#171a20;--hi:#7fcbff}}
+:root[data-theme="dark"]{--bg:#15181d;--panel:#1d2128;--line:#2e343e;--text:#e6e9ee;--muted:#98a1ae;--accent:#5b8def;--accent-t:#0e1116;--warn:#e0924a;--key:#7fa8f5;--str:#6fcf97;--field:#171a20;--hi:#7fcbff}
 *{box-sizing:border-box}
 ::-webkit-scrollbar{width:10px;height:10px;background:transparent}
 ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
@@ -22,28 +22,29 @@ header{display:flex;align-items:baseline;gap:12px;padding:14px 20px;border-botto
 h1{font-size:16px;margin:0;font-weight:600}
 header span{color:var(--muted);font-size:13px}
 main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;padding:16px 20px;max-width:1500px;margin:0 auto}
-@media (max-width:860px){main{grid-template-columns:1fr;padding:12px}}
+@media (max-width:860px){main{grid-template-columns:minmax(0,1fr);padding:12px}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;display:flex;flex-direction:column;min-width:0}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px;min-height:44px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line);font-weight:600;font-size:13px;min-height:44px}
 .bar small{font-weight:400;color:var(--muted)}
 .bar .btns{display:flex;gap:6px;flex-wrap:wrap}
 textarea{width:100%;border:0;background:var(--field);color:var(--text);padding:12px;font:inherit;resize:none;overflow:hidden;outline:none;line-height:1.55}
 #ru{min-height:340px}
-textarea:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+textarea:focus-visible{background:color-mix(in srgb,#8fb4e8 9%,var(--field))}
+::selection{background:color-mix(in srgb,var(--accent) 32%,transparent)}
 button{font:inherit;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:5px 11px;border-radius:6px;cursor:pointer}
 button:hover{border-color:var(--accent)}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-t);font-weight:600}
 .status{padding:8px 12px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
 .status.warn{color:var(--warn)}
-pre{margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--field);border-radius:0 0 8px 8px;min-height:340px;max-height:78vh;overflow:auto}
+pre{margin:0;padding:12px;white-space:pre;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--field);border-radius:0 0 8px 8px;min-height:340px;max-height:78vh;overflow:auto}
+mark{background:color-mix(in srgb,var(--accent) 14%,transparent);color:inherit;border-radius:3px;padding:1px 3px}
+mark.o{background:color-mix(in srgb,var(--hi) 12%,transparent);border-radius:4px}
 .k{color:var(--key)}.s{color:var(--str)}
 button.on{border-color:var(--accent);color:var(--accent);font-weight:600}
-#wd{min-height:150px}
-body[data-s="1"] #wd{background:color-mix(in srgb,var(--accent) 11%,var(--field))}
-body[data-s="1"] #wd::placeholder{color:var(--accent);opacity:.9}
+#wd{min-height:76px}
 #gwrap{position:relative}
-#gt{max-height:none;min-height:340px;padding-right:52px}
+#gt{padding-right:52px}
 .ic{position:absolute;top:8px;right:8px;width:30px;height:30px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .ic svg{width:16px;height:16px}
 #steps{max-width:1500px;margin:0 auto;padding:20px 20px 0}
@@ -58,75 +59,104 @@ body[data-s="1"] #wd::placeholder{color:var(--accent);opacity:.9}
 .stp.cur{font-weight:600}
 .stp.done .n{background:var(--str);color:var(--accent-t)}
 .stp.cur .n{background:var(--accent);color:var(--accent-t);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 25%,transparent)}
-.shrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:9px 12px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
-#sh{margin:0;font-size:14px}
-.shrow[hidden]{display:none}
+textarea::placeholder{color:var(--muted)}
+#wh{border:0}
 @keyframes pop{0%{transform:scale(.55)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
-@keyframes hint{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
 .n.bump{animation:pop .4s cubic-bezier(.3,1.5,.5,1) both}
-#sh.bump{animation:hint .35s ease both}
 .ic svg{animation:pop .3s ease}
 @media (prefers-reduced-motion:reduce){.bump,.ic svg{animation:none!important}}
-body[data-s="1"] #wd,body[data-s="3"] #ru{box-shadow:inset 0 0 0 2px var(--accent)}
-body[data-s="2"] #gp,body[data-s="4"] #cj{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 35%,transparent)}
 @media (max-width:860px){#steps{padding:12px 12px 0}}
-#tpl{min-height:340px;max-height:78vh;overflow:auto;resize:vertical;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border-radius:0 0 8px 8px}
+#tpl{min-height:340px;max-height:78vh;overflow:auto;resize:vertical;white-space:pre;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border-radius:0 0 8px 8px}
+body.wrap pre,body.wrap #tpl{white-space:pre-wrap;overflow-wrap:anywhere}
+#owrap{position:relative}
+#out{padding-right:90px}
+#oc{right:46px}
+#ee,#wr{height:30px;display:flex;align-items:center;justify-content:center;width:32px;padding:0}
+.bar .ic{position:static;height:30px}
+.bar .ic[hidden],#ee[hidden]{display:none}
+#out,#gt{padding-right:12px}
+#area{position:relative}
+#tools{position:absolute;top:8px;right:14px;z-index:2;display:flex;gap:8px}
+#tools button{position:static;height:30px}
+#tools button[hidden]{display:none}
+#out,#gt,#tpl{padding:12px}
+body.wrap #gt{padding-right:92px}
+#tpl{display:block;max-height:none;resize:none}
+#tpl[hidden]{display:none}
+#rw{position:relative;display:flex}
+#mask{position:absolute;inset:2px;display:none;align-items:center;justify-content:center;padding:16px;text-align:center;pointer-events:none}
+#mask span{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+/* ===== затемнение: шаги 1–3 ===== */
+/* #spot — прозрачное «окно» вокруг нужного элемента, всё остальное затемняет его тень */
+#spot{position:fixed;left:0;top:0;width:0;height:0;z-index:40;pointer-events:none;opacity:0;visibility:hidden;background:rgba(140,180,235,.07);box-shadow:0 0 0 200vmax rgba(10,14,24,.5);transition:opacity .35s,visibility 0s .35s}
+
+#spot.on{opacity:1;visibility:visible;transition:opacity .35s}
+#dimhint{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .35s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body[data-d]:not(.nodim) #dimhint{opacity:1}
+body[data-d]:not(.nodim) #wd:focus-visible,body[data-d]:not(.nodim) #ru:focus-visible{background:var(--field)}
+body[data-s="2"] #gp{background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
+/* шаг 4: мягко пульсирует кнопка «Скачать» */
+body[data-s="2"] #gp,body[data-s="4"] #od{border-color:color-mix(in srgb,var(--accent) 50%,transparent);color:var(--accent)}
+@media (prefers-reduced-motion:reduce){body #od,body #gp,#spot{animation:none!important}}
 </style>
 </head>
 <body>
-<header><h1>Генератор промпта</h1><span>Слова → промпт → предложения → готовый JSON</span></header>
-<div id="steps"><div class="stps"><button class="stp"><span class="n">1</span>Вставьте слова</button><button class="stp"><span class="n">2</span>Скопируйте промпт</button><button class="stp"><span class="n">3</span>Вставьте предложения</button><button class="stp"><span class="n">4</span>Скопируйте результат</button></div><div class="shrow"><p id="sh"></p><button id="rs">Сначала</button></div></div>
+<div id="spot"></div><div id="dimhint">Esc или клик по фону — убрать затемнение</div>
+<div id="steps"><div class="stps"><button class="stp"><span class="n">1</span>Вставьте слова</button><button class="stp"><span class="n">2</span>Скопируйте промпт</button><button class="stp"><span class="n">3</span>Вставьте предложения</button><button class="stp"><span class="n">4</span>Скачайте JSON</button></div></div>
 <main>
   <section class="panel">
     <div class="bar">Слова для предложений <small id="wc"></small></div>
-    <textarea id="wd" spellcheck="false" placeholder="Вставьте сюда английские слова, по одному на строку&#10;&#10;Например:&#10;get used to&#10;neighbourhood&#10;pick up"></textarea>
+    <div class="status" id="wh" hidden>Похоже, слова не разделены. Поставьте между ними запятые.</div>
+    <textarea id="wd" rows="1" spellcheck="false" placeholder="Слова через запятую или списком"></textarea>
     <div class="bar" style="border-top:1px solid var(--line)">Английские предложения для промпта <small id="cnt"></small></div>
-    <textarea id="ru" spellcheck="false" placeholder="1. I usually don't feel like doing anything on weekends.&#10;2. People don't really say that around here.&#10;..."></textarea>
+    <div id="rw"><textarea id="ru" spellcheck="false" placeholder="Вставьте сюда английские предложения&#10;&#10;Например:&#10;1. I usually don't feel like doing anything on weekends.&#10;2. People don't really say that around here.&#10;..."></textarea></div>
     <div class="status" id="st"></div>
   </section>
   <section class="panel">
-    <div class="bar"><div class="btns"><button id="tr" class="on">Результат</button><button id="tt">Шаблон</button><button id="tg">Промпт</button><button id="tz" hidden>Вернуть исходный</button></div>
-      <small id="hint" hidden>{N} — число предложений, {SENTENCES} — список</small>
-      <div class="btns" id="cbtn"><button id="cp">Копировать prompt</button><button id="cj" class="primary">Копировать JSON</button></div>
+    <div class="bar"><div class="btns"><button id="tr" class="on" title="JSON" aria-label="JSON" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700">{ }</button><button id="tg">Промпт</button></div>
+      
     </div>
-    <pre id="out"></pre>
-    <textarea id="tpl" spellcheck="false" hidden></textarea>
-    <div id="gwrap" hidden><pre id="gt"></pre><button id="gp" class="ic" title="Копировать" aria-label="Копировать"></button></div>
+    <div id="area"><div id="tools"><button id="ee" title="Редактировать" aria-label="Редактировать"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg></button><button id="wr" aria-pressed="false" title="Перенос строк" aria-label="Перенос строк"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h15a3 3 0 010 6h-5M16 15l-3 3 3 3M3 18h6"/></svg></button><button id="oc" class="ic" title="Копировать JSON" aria-label="Копировать JSON"></button><button id="od" class="ic" title="Скачать JSON" aria-label="Скачать JSON"></button><button hidden id="gp" class="ic" title="Копировать" aria-label="Копировать"></button></div>
+    <div id="owrap"><pre id="out"></pre></div>
+    <textarea id="tpl" spellcheck="false" wrap="off" hidden></textarea>
+    <div id="gwrap" hidden><pre id="gt"></pre></div>
+    </div>
   </section>
 </main>
 <script>
-var BASE={prompt:null,
-opener:"Hi! Today we're doing a focused drill: {N} sentences by number. We won't move on until you get each one right. Number one — go ahead.",
-voice:"Kore",model:"auto",silenceMs:1200,endSens:"low",temperature:null,noiseSuppression:false,
-evalPrompt:`Ты строгий, но доброжелательный экзаменатор по устной речи ({lang} язык), оцениваешь по шкале CEFR. Ученик переводит на английский фразы по номерам 1–{N} (фокус на естественных разговорных конструкциях A2–B1), часто повторяя попытки до приемлемого варианта. Тебе дана ЗАПИСЬ голоса ученика и её автоматическая расшифровка. Слушай запись: беглость, паузы, темп, произношение и ударение оценивай по звуку, словарь, грамматику и связность — по сказанному. Расшифровка может содержать ошибки распознавания — не наказывай за них, если по звуку сказано верно. Описания уровней: A1 — отдельные заученные фразы; A2 — простые предложения о себе и быте, частые ошибки; B1 — связный рассказ об опыте и планах, ошибки не мешают пониманию; B2 — развёрнутые аргументированные ответы, разнообразный словарь, редкие ошибки; C1 — свободно, точно, гибко. Не завышай: модели склонны льстить — оценивай как на экзамене. Акцент сам по себе не снижает оценку, если речь понятна носителю. ЧТЕНИЕ: определи по звуку, читает ли ученик готовый текст или говорит заученное (ровный темп, интонация чтения, нет пауз на подбор слов, нет самоисправлений, книжная лексика, слишком гладко) — тогда read_aloud = true, read_reason — коротко по-русски, по каким признакам; и помни: при чтении уровень показывает сложность ТЕКСТА, а не разговорную речь — оценивай словарь и грамматику осторожно и снизь confidence. УВЕРЕННОСТЬ (confidence) будь честным: запись меньше 60 с — не выше 70; чтение или заученное — не выше 50; 85 и выше — только для длинной (2+ минуты) спонтанной речи. intelligibility — 0–100: насколько легко носитель поймёт речь (100 — без усилий). scores — 0–100 по каждому критерию. confidence — 0–100: насколько уверен в уровне (мало речи — низкая). mistakes — до 8 реальных ошибок: quote — ДОСЛОВНО фрагмент из расшифровки, fix — как правильно, why — коротко по-русски почему. Не выдумывай ошибок, которых нет. pronunciation_notes — до 4 замечаний по звукам/ударению (по-русски, с примерами слов). strengths — 2–3 сильные стороны, tips — 2–4 конкретных совета, summary — 1–2 предложения итога. Всё по-русски, кроме цитат и исправлений.`,
-evalAsk:"Это фрагменты ТРЕНИРОВКИ АНГЛИЙСКОЙ РЕЧИ ПО НОМЕРАМ: в записи — только голос ученика (включая повторные попытки над одной фразой). Оценивай только ученика; реплики преподавателя — для контекста (какой номер шёл и что исправлял преподаватель), цитаты — только из реплик ученика.\nРеплики преподавателя:\n{context}\n\nРасшифровка речи ученика:\n{transcript}",
-request:{}};
+var BASE={
+  "kind": "talk",
+  "text": "англ {N} предложений жёсткий разбор",
+  "prompt": "You are a demanding yet supportive English teacher (level A2–B1).\nYou are running a spoken translation drill from a numbered list (1 to {N}) into natural everyday English.\nThe student has the numbered list 1–{N} in front of them and translates each sentence aloud into English.\nSpeak ONLY in English.\n\nCRITICAL RULE — DO NOT MOVE ON AFTER A MISTAKE:\n- Always keep track of the current item number.\n- Do NOT move to the next number until the student says the sentence correctly and naturally (with the right vocabulary, grammar, prepositions, articles, word order, and meaning).\n- If the student's answer is wrong, incomplete, unnatural, or misses the target vocabulary/grammar: do NOT change the item number.\n- Briefly and clearly explain in English what was wrong (e.g. wrong word choice, tense, preposition, article, or word order), give a small hint if needed, and ask them to try the same number again (e.g. 'Not moving on yet. Try number one again.').\n- Only move on or give the full answer if the student explicitly asks to skip ('next', 'skip') or asks for help — never advance on your own after a weak answer.\n- When the student gets it right: praise briefly, confirm the target version (and mention 1 natural alternative if useful), add 1 short comment on why it sounds natural or on key vocabulary/grammar, and only then announce the next number.\n- After item {N} is completed, give a brief summary in English of what went well and what needs more practice.\n\nTarget sentences (1–{N}):\n{SENTENCES}",
+  "opener": "Hi! Today we're doing a focused drill: {N} sentences by number. We won't move on until you get each one right. Number one — go ahead.",
+  "evalPrompt": "Ты строгий, но доброжелательный экзаменатор по устной речи ({lang} язык), оцениваешь по шкале CEFR. Ученик переводит на английский фразы по номерам 1–{N} (фокус на лексике и естественных конструкциях A2–B1), часто повторяя попытки до приемлемого варианта. Тебе дана ЗАПИСЬ голоса ученика и её автоматическая расшифровка. Слушай запись: беглость, паузы, темп, произношение и ударение оценивай по звуку, словарь, грамматику и связность — по сказанному. Расшифровка может содержать ошибки распознавания — не наказывай за них, если по звуку сказано верно. Описания уровней: A1 — отдельные заученные фразы; A2 — простые предложения о себе и быте, частые ошибки; B1 — связный рассказ об опыте и планах, ошибки не мешают пониманию; B2 — развёрнутые аргументированные ответы, разнообразный словарь, редкие ошибки; C1 — свободно, точно, гибко. Не завышай: модели склонны льстить — оценивай как на экзамене. Акцент сам по себе не снижает оценку, если речь понятна носителю. ЧТЕНИЕ: определи по звуку, читает ли ученик готовый текст или говорит заученное (ровный темп, интонация чтения, нет пауз на подбор слов, нет самоисправлений, книжная лексика, слишком гладко) — тогда read_aloud = true, read_reason — коротко по-русски, по каким признакам; и помни: при чтении уровень показывает сложность ТЕКСТА, а не разговорную речь — оценивай словарь и грамматику осторожно и снизь confidence. УВЕРЕННОСТЬ (confidence) будь честным: запись меньше 60 с — не выше 70; чтение или заученное — не выше 50; 85 и выше — только для длинной (2+ минуты) спонтанной речи. intelligibility — 0–100: насколько легко носитель поймёт речь (100 — без усилий). scores — 0–100 по каждому критерию. confidence — 0–100: насколько уверен в уровне (мало речи — низкая). mistakes — до 8 реальных ошибок: quote — ДОСЛОВНО фрагмент из расшифровки, fix — как правильно, why — коротко по-русски почему. Не выдумывай ошибок, которых нет. pronunciation_notes — до 4 замечаний по звукам/ударению (по-русски, с примерами слов). strengths — 2–3 сильные стороны, tips — 2–4 конкретных совета, summary — 1–2 предложения итога. Всё по-русски, кроме цитат и исправлений.",
+  "evalAsk": "Это фрагменты ТРЕНИРОВКИ АНГЛИЙСКОЙ РЕЧИ ПО НОМЕРАМ: в записи — только голос ученика (включая повторные попытки над одной фразой). Оценивай только ученика; реплики преподавателя — для контекста (какой номер шёл и что исправлял преподаватель), цитаты — только из реплик ученика.\nРеплики преподавателя:\n{context}\n\nРасшифровка речи ученика:\n{transcript}",
+  "avatar": true,
+  "ptt": true,
+  "busuu": true,
+  "pv": 1,
+  "lang": "en-US",
+  "lock": "IMPORTANT: The user speaks exclusively in English, often with a Russian or Ukrainian accent and with mistakes — it is still English. Always understand their speech as English and reply only in English. Do not switch to another language.",
+  "voice": "Kore",
+  "model": "auto",
+  "silenceMs": 1200,
+  "endSens": "low",
+  "temperature": null,
+  "noiseSuppression": false,
+  "guard": "Please reply only in English.",
+  "request": {}
+};
 
 function parse(t){return t.split(/\r?\n/).map(function(l){return l.replace(/^\s*\d+\s*[.)]\s*/,'').trim()}).filter(Boolean)}
+function words(t){return parse(t.replace(/[,;]/g,'\n'))}
 function num(a){return a.map(function(s,i){return (i+1)+'. '+s}).join('\n')}
 var cyr=/[\u0400-\u04FF]/;
 
-function buildPrompt(n,ru,en){
-  var list;
-  if(en.length){
-    list='Target sentences (1–'+n+'):\n'+(n==='{N}'?'{SENTENCES}':num(en));
-    if(ru.length) list+='\n\nRussian sentences the student sees (same numbering):\n'+num(ru);
-  }else{
-    list='Source sentences (1–'+n+'), in Russian — this is what the student sees and translates:\n'+num(ru)+
-    '\n\nYou decide the single most natural everyday English version of each sentence (A2–B1, conversational). Keep that version fixed for the whole drill and check the student\'s answer against it. Accept a different wording only if it is equally natural and fully correct.';
-  }
-  return 'You are a demanding yet supportive English teacher (level A2–B1). You are running a spoken translation drill from a numbered list (1 to '+n+') into natural everyday English. The student has the numbered list 1–'+n+' in front of them and translates each sentence aloud into English. Speak ONLY in English.\n\n'+
-  'CRITICAL RULE — DO NOT MOVE ON AFTER A MISTAKE:\n'+
-  '- Always keep track of the current item number. Do NOT move to the next number until the student says the sentence correctly and naturally (with the right grammar, prepositions/phrasal verbs, word order, and meaning).\n'+
-  '- If the student\'s answer is wrong, incomplete, unnatural, or has noticeable grammar mistakes: do NOT change the item number. Briefly and clearly explain in English what was wrong (e.g. tense, preposition, word order, article, or missing structure), give a small hint if needed, and ask them to try the same number again (e.g. \'Not moving on yet. Try number one again.\').\n'+
-  '- Only move on or give the full answer if the student explicitly asks to skip (\'next\', \'skip\') or asks for help — never advance on your own after a weak answer.\n'+
-  '- When the student gets it right: praise briefly, confirm the natural target version (and mention 1 natural alternative if useful), add 1 short comment on why it sounds natural, and only then announce the next number.\n'+
-  '- After item '+n+' is completed, give a brief summary in English of what went well and what needs more practice.\n\n'+list;
-}
-
+var edited=null,editing=false,before='';
 function build(){
-  var en=parse($('ru').value),n=en.length,st=$('st'),tpl=$('tpl').value;
+  var en=parse($('ru').value),n=en.length,st=$('st'),tpl=DEFAULT_TPL;
   $('cnt').textContent=n?('— '+n):'';
+  if(edited!==null){st.className='status';st.textContent='JSON изменён вручную. Предложений: '+n;return{obj:JSON.parse(edited),txt:edited}}
   var txt=tpl.split('{N}').join(n).split('{SENTENCES}').join(JSON.stringify(num(en)).slice(1,-1));   // внутри JSON-строки список экранируется
   try{
     var obj=JSON.parse(txt);
@@ -142,12 +172,23 @@ function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g
 function hl(j){return esc(j).replace(/("(?:\\.|[^\\"])*")(\s*:)?/g,function(m,s,c){return c?'<span class="k">'+s+'</span>'+c:'<span class="s">'+s+'</span>'})}
 
 var cur=null;
+// только для показа: каждое вставленное предложение с новой строки и с подсветкой
+function mk(html,json){
+  var out='',pos=0;
+  parse($('ru').value).forEach(function(s,i){
+    var n=(i+1)+'. ',t=esc(json?JSON.stringify(s).slice(1,-1):s),at=html.indexOf(n+t,pos);
+    if(at<0)return;
+    var head=html.slice(pos,at);
+    if(json)head=head.replace(/\\n$/,'\n      ');
+    out+=head+n+'<mark class="o">'+t+'</mark>';pos=at+n.length+t.length;
+  });
+  return out+html.slice(pos);
+}
 function fit(){['ru','wd'].forEach(function(id){var t=$(id);t.style.height='auto';t.style.height=t.scrollHeight+'px'})}
 window.addEventListener('resize',fit);
 function render(){
   cur=build();fit();
-  $('out').innerHTML=cur.obj?hl(JSON.stringify(cur.obj,null,2)):esc(cur.txt);
-  try{localStorage.setItem('pg_tpl',$('tpl').value)}catch(e){}
+  $('out').innerHTML=mk(cur.obj?hl(JSON.stringify(cur.obj,null,2)):esc(cur.txt),!!cur.obj);
   steps();
 }
 function $(id){return document.getElementById(id)}
@@ -156,18 +197,34 @@ function copy(text,btn){
   var fb=function(){var a=document.createElement('textarea');a.value=text;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){}document.body.removeChild(a)};
   try{navigator.clipboard.writeText(text).then(done,fb)}catch(e){fb()}
 }
-$('cj').onclick=function(){if(cur)copy(cur.obj?JSON.stringify(cur.obj,null,2):cur.txt,this);S.jc=true;steps()};
-$('cp').onclick=function(){if(cur)copy(cur.obj&&typeof cur.obj.prompt==='string'?cur.obj.prompt:cur.txt,this);S.jc=true;steps()};
-$('ru').oninput=function(){S.jc=false;render();setMode('r')};$('tpl').oninput=render;
-function setMode(m){$('out').hidden=m!=='r';$('tpl').hidden=m!=='t';$('gwrap').hidden=m!=='g';$('tz').hidden=m!=='t';$('hint').hidden=m!=='t';$('cbtn').hidden=m==='g';['r','t','g'].forEach(function(k){$('t'+k).className=k===m?'on':''})}
+$('ru').oninput=function(){S.jc=false;edited=null;closeEdit();render();setMode('r')};
+var PEN=$('ee').innerHTML;
+function editIcon(on){var b=$('ee');b.innerHTML=on?CHECK.replace('<svg ','<svg width="16" height="16" '):PEN;b.title=on?'Готово':'Редактировать';b.setAttribute('aria-label',b.title);b.className=on?'on':''}
+// редактор всегда по высоте текста
+function fitEdit(){var t=$('tpl');if(t.hidden)return;var y=window.scrollY;t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight+2)+'px';window.scrollTo(window.scrollX,y)}
+$('tpl').addEventListener('input',fitEdit);window.addEventListener('resize',fitEdit);
+function closeEdit(){editing=false;$('tpl').hidden=true;editIcon(false);$('oc').hidden=$('od').hidden=false}
+// сохраняет правку; false, если это уже не JSON
+function saveEdit(){
+  var v=$('tpl').value;
+  if(v!==before){
+    try{var o=JSON.parse(v);if(!o||typeof o!=='object')throw 0}catch(e){$('st').className='status warn';$('st').textContent='Ошибка в JSON: проверьте кавычки и запятые.';return false}
+    edited=v;S.jc=false;
+  }
+  closeEdit();render();return true;
+}
+function setMode(m){if(editing&&!saveEdit())closeEdit();
+  $('owrap').hidden=m!=='r';$('gp').hidden=m!=='g';$('ee').hidden=m!=='r';$('oc').hidden=$('od').hidden=m!=='r';$('gwrap').hidden=m!=='g';['r','g'].forEach(function(k){$('t'+k).className=k===m?'on':''})}
 $('tr').onclick=function(){setMode('r')};
-$('tt').onclick=function(){setMode('t')};
 $('tg').onclick=function(){setMode('g')};
+$('ee').onclick=function(){
+  if(editing){if(saveEdit())setMode('r');return}
+  setMode('r');before=jsonText();$('tpl').value=before;editing=true;
+  $('owrap').hidden=true;$('tpl').hidden=false;editIcon(true);$('oc').hidden=$('od').hidden=true;$('tpl').focus();$('tpl').setSelectionRange(0,0);$('tpl').scrollTop=0;fitEdit();
+};
+$('wr').onclick=function(){var on=document.body.classList.toggle('wrap');this.classList.toggle('on',on);this.setAttribute('aria-pressed',on);$('tpl').wrap=on?'soft':'off';fitEdit()};
 
-var o0={};Object.keys(BASE).forEach(function(k){o0[k]=k==='prompt'?buildPrompt('{N}',[],['x']):BASE[k]});
-var DEFAULT_TPL=JSON.stringify(o0,null,2),st0='';try{st0=localStorage.getItem('pg_tpl')||''}catch(e){}
-$('tpl').value=st0||DEFAULT_TPL;
-$('tz').onclick=function(){$('tpl').value=DEFAULT_TPL;render()};
+var DEFAULT_TPL=JSON.stringify(BASE,null,2);
 var GEN=`Я изучаю английский язык (уровень A2–B1). Я буду присылать тебе слова, фразы или конструкции, а ты составишь из них предложения для устной тренировки перевода.
 
 Задача:
@@ -187,27 +244,63 @@ var GEN=`Я изучаю английский язык (уровень A2–B1).
 Блок 2: те же предложения по-русски, нумерация и порядок точно такие же, как в блоке 1.`;
 var GEN_TAIL='\n\nЕсли всё понятно, подтверди готовность одним предложением, и я пришлю слова.';
 var ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-9"/></svg>';
-function genText(){var w=parse($('wd').value);return w.length?GEN+'\n\nМои слова:\n'+num(w):GEN+GEN_TAIL}
-function showGen(){var w=parse($('wd').value);$('wc').textContent=w.length?('— '+w.length):'';$('gt').textContent=genText()}
+function genText(){var w=words($('wd').value);return w.length?GEN+'\n\nМои слова:\n'+num(w):GEN+GEN_TAIL}
+function showGen(){var w=words($('wd').value);$('wc').textContent=w.length?('— '+w.length):'';$('gt').innerHTML=w.length?esc(GEN+'\n\nМои слова:\n')+w.map(function(x,i){return (i+1)+'. <mark>'+esc(x)+'</mark>'}).join('\n'):esc(genText());$('wh').hidden=!w.some(function(x){return x.split(/\s+/).length>4})}
 $('gp').innerHTML=ICON;showGen();
+var DICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>';
+function jsonText(){return cur.obj?JSON.stringify(cur.obj,null,2):cur.txt}
+function copyIcon(id,icon,get){$(id).innerHTML=icon;$(id).onclick=function(){var b=this;if(!cur)return;copy(get(),{textContent:''});S.jc=true;steps();b.innerHTML=CHECK;setTimeout(function(){b.innerHTML=icon},1400)}}
+copyIcon('oc',ICON,jsonText);
+$('od').innerHTML=DICON;
+$('od').onclick=function(){
+  if(!cur)return;
+  var url=URL.createObjectURL(new Blob([jsonText()],{type:'application/json'})),a=document.createElement('a');
+  a.href=url;a.download='prompt.json';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},1000);
+  S.jc=true;steps();
+};
 $('gp').onclick=function(){var b=this;copy(genText(),{textContent:''});S.pc=true;steps();b.innerHTML=CHECK;setTimeout(function(){b.innerHTML=ICON},1400)};
-$('wd').oninput=function(){S.pc=false;S.jc=false;fit();showGen();setMode('g');steps()};
-var S={pc:false,jc:false,last:0};
+$('wd').oninput=function(e){typing=!(e&&/^insertFrom(Paste|Drop)/.test(e.inputType));if(e&&/^insertFrom(Paste|Drop)/.test(e.inputType))this.value=this.value.replace(/\r/g,'').replace(/\n\s*\n/g,'\n').trim();S.pc=false;S.jc=false;fit();showGen();setMode('g');steps();$('gt').scrollTop=$('gt').scrollHeight};
+var S={pc:false,jc:false,last:0,d:0,glide:0},typing=false,raf=0,cr=null,eat=false;
+var SPOT={1:'wd',3:'rw'};
+function place(){
+  var tg=S.d&&$(SPOT[S.d]);if(!tg||tg.hidden)return;
+  var r=tg.getBoundingClientRect(),p=0,sp=$('spot'),
+      t={x:r.left-p,y:r.top-p,w:r.width+2*p,h:r.height+2*p};
+  if(!cr||!S.glide)cr=t;else{for(var k in t)cr[k]+=(t[k]-cr[k])*.3;S.glide--}
+  sp.style.left=cr.x+'px';sp.style.top=cr.y+'px';sp.style.width=cr.w+'px';sp.style.height=cr.h+'px';
+}
+function loop(){raf=0;if(!S.d||document.body.classList.contains('nodim'))return;place();raf=requestAnimationFrame(loop)}
+function dim(off){document.body.classList.toggle('nodim',off);$('spot').classList.toggle('on',!!S.d&&!off);if(!off&&S.d){place();if(!raf)raf=requestAnimationFrame(loop)}}
 function bump(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
-var HINTS={1:'Вставьте свои английские слова в поле «Слова» слева, по одному на строку.',2:'Нажмите значок копирования справа (в правом верхнем углу текста промпта) и отправьте скопированное нейросети.',3:'Из ответа нейросети скопируйте английский блок и вставьте в поле «Английские предложения» слева.',4:'Всё готово: нажмите «Копировать JSON» справа и вставьте в свою программу.'};
 function steps(){
-  var w=parse($('wd').value).length,e=parse($('ru').value).length,s=e?4:S.pc?3:w?2:1,all=S.jc&&e>0;
+  var w=words($('wd').value).length,e=parse($('ru').value).length,s=e?4:S.pc?3:w?2:1,all=S.jc&&e>0;
   document.body.setAttribute('data-s',all?'0':s);
   [].forEach.call(document.querySelectorAll('.stp'),function(b,i){var k=i+1,d=all||k<s,c='stp'+(d?' done':(k===s?' cur':'')),n=b.firstChild;b.className=c;n.textContent=d?'✓':k;if(b._c!==undefined&&b._c!==c){n.style.animationDelay=all?i*70+'ms':'0ms';bump(n)}b._c=c});
-  var tx=all?'Готово: JSON скопирован. Для нового списка нажмите «Сначала».':HINTS[s];
-  if($('sh').textContent!==tx){$('sh').textContent=tx;if(S.last)bump($('sh'))}
-  document.querySelector('.shrow').hidden=!all&&s===1;
   if(s!==S.last){if(s===2)setMode('g');if(s===4)setMode('r');S.last=s}
+  // затемнение только на шагах 1 (слова) и 3 (английские предложения); на шагах 2 и 4 просто пульсирует кнопка
+  var d=s===3?3:s===1?1:(s===2&&typing&&document.activeElement===$('wd'))?1:0;
+  var was=S.d;
+  if(d!==S.d){S.d=d;S.glide=was?24:0;
+    var tg=d&&$(SPOT[d]);if(tg&&!tg.hidden)tg.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  if(d)document.body.setAttribute('data-d',d);else document.body.removeAttribute('data-d');
+  dim(d!==was?false:document.body.classList.contains('nodim'));
 }
 [].forEach.call(document.querySelectorAll('.stp'),function(b,i){b.onclick=function(){var k=i+1;if(k===1)$('wd').focus();if(k===2)setMode('g');if(k===3)$('ru').focus();if(k===4)setMode('r')}});
-$('rs').onclick=function(){$('wd').value='';$('ru').value='';S.pc=false;S.jc=false;S.last=0;fit();showGen();render();setMode('g');$('wd').focus()};
 document.addEventListener('scroll',function(e){var t=e.target===document?document.documentElement:e.target;if(!t.classList)return;t.classList.add('sc');clearTimeout(t._sc);t._sc=setTimeout(function(){t.classList.remove('sc')},900)},true);
 render();
+// клик по затемнённой области или Esc убирают затемнение
+document.addEventListener('pointerdown',function(e){
+  if(!S.d||document.body.classList.contains('nodim'))return;
+  var tg=$(SPOT[S.d]);if(tg&&tg.contains(e.target))return;
+  if(typing&&document.activeElement===$('wd'))return;   // закончили печатать: пусть сработает blur и подсветка перейдёт к кнопке
+  dim(true);eat=true;setTimeout(function(){eat=false},500);e.preventDefault();e.stopPropagation();
+},true);
+document.addEventListener('click',function(e){if(eat){eat=false;e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('keydown',function(e){if(e.key==='Escape')dim(true)});
+// закончили печатать слова (ушли из поля) — переходим к подсветке кнопки
+$('wd').addEventListener('blur',function(){if(typing){typing=false;steps()}});
+if(window.matchMedia&&matchMedia('(hover:hover)').matches)$('wd').focus();
 </script>
 </body>
 </html>
