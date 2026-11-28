@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Генератор промпта для тренировки</title>
 <style>
-:root{--bg:#f5f6f8;--panel:#fff;--line:#dfe3e8;--text:#1d2430;--muted:#6b7482;--accent:#2f6fed;--accent-t:#fff;--warn:#b4590a;--key:#1f5fbf;--str:#1a7f4b;--field:#fbfcfd;--hi:#3aa7e6;
+:root{--bg:#fff;--panel:#fff;--line:#dfe3e8;--text:#1d2430;--muted:#6b7482;--accent:#2f6fed;--accent-t:#fff;--warn:#b4590a;--key:#1f5fbf;--str:#1a7f4b;--field:#fbfcfd;--hi:#3aa7e6;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181d;--panel:#1d2128;--line:#2e343e;--text:#e6e9ee;--muted:#98a1ae;--accent:#5b8def;--accent-t:#0e1116;--warn:#e0924a;--key:#7fa8f5;--str:#6fcf97;--field:#171a20;--hi:#7fcbff}}
 :root[data-theme="dark"]{--bg:#15181d;--panel:#1d2128;--line:#2e343e;--text:#e6e9ee;--muted:#98a1ae;--accent:#5b8def;--accent-t:#0e1116;--warn:#e0924a;--key:#7fa8f5;--str:#6fcf97;--field:#171a20;--hi:#7fcbff}
@@ -88,10 +88,13 @@ body.wrap #gt{padding-right:92px}
 #mask span{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:9px 18px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 /* ===== затемнение: шаги 1–3 ===== */
 /* #spot — прозрачное «окно» вокруг нужного элемента, всё остальное затемняет его тень */
-#spot{position:fixed;left:0;top:0;width:0;height:0;z-index:40;pointer-events:none;opacity:0;visibility:hidden;background:rgba(140,180,235,.07);box-shadow:0 0 0 200vmax rgba(10,14,24,.5);transition:opacity .35s,visibility 0s .35s}
+:root{--veil:rgba(140,149,159,.2)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--veil:rgba(1,4,9,.55)}}
+:root[data-theme="dark"]{--veil:rgba(1,4,9,.55)}
+#spot{position:fixed;left:0;top:0;width:0;height:0;z-index:40;pointer-events:none;opacity:0;visibility:hidden;background:rgba(140,180,235,.07);box-shadow:0 0 0 200vmax var(--veil);transition:opacity .35s,visibility 0s .35s}
 
 #spot.on{opacity:1;visibility:visible;transition:opacity .35s}
-#dimhint{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-size:12px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .35s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#dimhint{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:60;padding:6px 14px;border-radius:999px;background:var(--panel);color:var(--muted);border:1px solid var(--line);font-size:12px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .35s;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 body[data-d]:not(.nodim) #dimhint{opacity:1}
 body[data-d]:not(.nodim) #wd:focus-visible,body[data-d]:not(.nodim) #ru:focus-visible{background:var(--field)}
 body[data-s="2"] #gp{background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
