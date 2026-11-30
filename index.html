@@ -102,10 +102,6 @@ body[data-d="1"]:not(.nodim) #wd,body[data-d="3"]:not(.nodim) #ru{background:var
 body[data-s="2"] #gp,body[data-s="4"] #od{background:var(--green);border-color:rgba(31,35,40,.15);color:#fff;box-shadow:0 1px 0 rgba(31,35,40,.1)}
 body[data-s="2"] #gp:hover,body[data-s="4"] #od:hover{background:var(--green-h)}
 @media (prefers-reduced-motion:reduce){body #od,body #gp,#spot{animation:none!important}}
-/* ===== пресеты ===== */
-#ps,#pname{font:inherit;font-size:13px;height:30px;border:1px solid var(--line);border-radius:6px;background:var(--field);color:var(--text);padding:0 8px;max-width:150px}
-#pname{width:130px}
-button:disabled{opacity:.5;cursor:default}
 </style>
 </head>
 <body>
@@ -122,7 +118,7 @@ button:disabled{opacity:.5;cursor:default}
   </section>
   <section class="panel">
     <div class="bar"><div class="btns"><button id="tr" class="on" title="JSON" aria-label="JSON" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700">{ }</button><button id="tg">Промпт</button></div>
-      <div class="btns"><select id="ps" title="Пресет шаблона"></select><input id="pname" placeholder="имя пресета" spellcheck="false"><button id="psave">Сохранить как</button><button id="pdel">Удалить</button></div>
+      
     </div>
     <div id="area"><div id="tools"><button id="ee" title="Редактировать" aria-label="Редактировать"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1 11-11-3-3L5 16zM14 7l3 3"/></svg></button><button id="ge" hidden title="Редактировать" aria-label="Редактировать"></button><button id="wr" aria-pressed="false" title="Перенос строк" aria-label="Перенос строк"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M3 12h15a3 3 0 010 6h-5M16 15l-3 3 3 3M3 18h6"/></svg></button><button id="oc" class="ic" title="Копировать JSON" aria-label="Копировать JSON"></button><button id="od" class="ic" title="Скачать JSON" aria-label="Скачать JSON"></button><button hidden id="gp" class="ic" title="Копировать" aria-label="Копировать"></button></div>
     <div id="owrap"><pre id="out"></pre></div>
@@ -164,13 +160,13 @@ var cyr=/[\u0400-\u04FF]/;
 
 var edited=null,editing=false,before='';
 function build(){
-  var en=parse($('ru').value),n=en.length,st=$('st'),tpl=TPL;
+  var en=parse($('ru').value),n=en.length,st=$('st'),tpl=DEFAULT_TPL;
   $('cnt').textContent=n?('— '+n):'';
   if(edited!==null){st.className='status';st.textContent='JSON изменён вручную. Предложений: '+n;return{obj:JSON.parse(edited),txt:edited}}
   var txt=tpl.split('{N}').join(n).split('{SENTENCES}').join(JSON.stringify(num(en)).slice(1,-1));   // внутри JSON-строки список экранируется
   try{
     var obj=JSON.parse(txt);
-    st.className='status';st.textContent='Предложений: '+n+(dirty()?' · шаблон изменён, не сохранён в пресет':'');
+    st.className='status';st.textContent='Предложений: '+n;
     return{obj:obj,txt:txt};
   }catch(e){
     st.className='status warn';st.textContent='Шаблон не похож на JSON — подставляю в него как в обычный текст. Предложений: '+n;
@@ -214,13 +210,12 @@ function editIcon(on){var b=$('ee');b.innerHTML=on?CHECK.replace('<svg ','<svg w
 function fitEdit(){var t=$('tpl');if(t.hidden)return;var y=window.scrollY;t.style.height='auto';t.style.height=(t.scrollHeight+t.offsetHeight-t.clientHeight+2)+'px';window.scrollTo(window.scrollX,y)}
 $('tpl').addEventListener('input',fitEdit);window.addEventListener('resize',fitEdit);
 function closeEdit(){editing=false;$('tpl').hidden=true;editIcon(false);$('oc').hidden=$('od').hidden=false}
-// сохраняет правку шаблона (в текущий пресет, если он не базовый); false, если это уже не JSON
+// сохраняет правку; false, если это уже не JSON
 function saveEdit(){
   var v=$('tpl').value;
   if(v!==before){
     try{var o=JSON.parse(v);if(!o||typeof o!=='object')throw 0}catch(e){$('st').className='status warn';$('st').textContent='Ошибка в JSON: проверьте кавычки и запятые.';return false}
-    TPL=v;edited=null;S.jc=false;
-    if(activeName!==BASE_NAME){presets[activeName]=v;saveStore()}
+    edited=v;S.jc=false;
   }
   closeEdit();render();return true;
 }
@@ -231,45 +226,12 @@ $('tr').onclick=function(){setMode('r')};
 $('tg').onclick=function(){setMode('g')};
 $('ee').onclick=function(){
   if(editing){if(saveEdit())setMode('r');return}
-  setMode('r');before=TPL;$('tpl').value=before;editing=true;
+  setMode('r');before=jsonText();$('tpl').value=before;editing=true;
   $('owrap').hidden=true;$('tpl').hidden=false;editIcon(true);$('oc').hidden=$('od').hidden=true;$('tpl').focus();$('tpl').setSelectionRange(0,0);$('tpl').scrollTop=0;fitEdit();
 };
 $('wr').onclick=function(){var on=document.body.classList.toggle('wrap');this.classList.toggle('on',on);this.setAttribute('aria-pressed',on);$('tpl').wrap=on?'soft':'off';$('gtpl').wrap=on?'soft':'off';fitEdit();fitG()};
 
 var DEFAULT_TPL=JSON.stringify(BASE,null,2);
-
-// ===== пресеты шаблона (localStorage) =====
-var BASE_NAME='Базовый',PKEY='gen_presets_v1',AKEY='gen_preset_active',presets={},activeName=BASE_NAME,delArm=0;
-try{presets=JSON.parse(localStorage.getItem(PKEY))||{}}catch(e){presets={}}
-try{var a0=localStorage.getItem(AKEY);if(a0&&presets[a0])activeName=a0}catch(e){}
-var TPL=activeName===BASE_NAME?DEFAULT_TPL:presets[activeName];
-function saveStore(){try{localStorage.setItem(PKEY,JSON.stringify(presets));localStorage.setItem(AKEY,activeName)}catch(e){}}
-function dirty(){return TPL!==(activeName===BASE_NAME?DEFAULT_TPL:presets[activeName])}
-function fillSel(){
-  var s=$('ps');s.innerHTML='';
-  [BASE_NAME].concat(Object.keys(presets)).forEach(function(n){
-    var o=document.createElement('option');o.value=n;o.textContent=n;if(n===activeName)o.selected=true;s.appendChild(o)});
-  $('pdel').disabled=activeName===BASE_NAME;
-}
-$('ps').onchange=function(){
-  if(editing&&!saveEdit()){fillSel();return}
-  activeName=this.value;TPL=activeName===BASE_NAME?DEFAULT_TPL:presets[activeName];
-  edited=null;saveStore();fillSel();render();
-};
-$('psave').onclick=function(){
-  var n=$('pname').value.trim();
-  if(!n||n===BASE_NAME){$('st').className='status warn';$('st').textContent='Введите имя пресета (не «'+BASE_NAME+'»).';return}
-  if(editing&&!saveEdit())return;
-  presets[n]=TPL;activeName=n;saveStore();$('pname').value='';fillSel();render();
-};
-$('pdel').onclick=function(){
-  if(activeName===BASE_NAME)return;
-  if(!delArm){var b=this;b.textContent='Точно?';delArm=setTimeout(function(){delArm=0;b.textContent='Удалить'},2500);return}
-  clearTimeout(delArm);delArm=0;this.textContent='Удалить';
-  delete presets[activeName];activeName=BASE_NAME;TPL=DEFAULT_TPL;saveStore();fillSel();render();
-};
-fillSel();
-
 var GEN=`Я изучаю английский язык (уровень A2–B1). Я буду присылать тебе слова, фразы или конструкции, а ты составишь из них предложения для устной тренировки перевода.
 
 Задача:
